@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protokoll Vault - Sistema de Gestão de Documentos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    :root {
+      --bg-dark: #0F172A;
+      --bg-card: #1A202C;
+      --text-light: #E2E8F0;
+      --text-muted: #A0AEC0;
+      --primary-blue: #3B82F6;
+      --primary-blue-dark: #2563EB;
+      --accent-blue-light: #93C5FD;
+      --border-color: #2D3748;
+      --red-error: #EF4444;
+      --red-error-dark: #DC2626;
+      --orange-warning: #F59E0B;
+      --green-success: #10B981;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 280px;
+      background: var(--bg-card);
+      padding: 24px;
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+      box-shadow: 4px 0 15px rgba(0, 0, 0, 0.4);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-logo {
+      text-align: center;
+      margin-bottom: 40px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .logo-icon {
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 10px;
+      background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      box-shadow: 0 0 25px rgba(59, 130, 246, 0.4);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .logo-icon:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 30px rgba(59, 130, 246, 0.6);
+    }
+
+    .sidebar-logo h2 {
+      font-size: 16px;
+      color: var(--accent-blue-light);
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .nav-menu {
+      list-style: none;
+      flex-grow: 1;
+    }
+
+    .nav-item {
+      margin-bottom: 12px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      padding: 14px 18px;
+      color: var(--text-muted);
+      text-decoration: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border-left: 4px solid transparent;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .nav-link:hover {
+      background: rgba(var(--primary-blue), 0.15);
+      border-left-color: var(--primary-blue);
+      color: var(--text-light);
+      transform: translateX(8px);
+    }
+
+    .nav-link.active {
+      background: rgba(var(--primary-blue), 0.25);
+      border-left-color: var(--primary-blue);
+      color: var(--text-light);
+      font-weight: 600;
+    }
+
+    .nav-icon {
+      font-size: 26px;
+      margin-right: 15px;
+      width: 32px;
+      text-align: center;
+      color: var(--accent-blue-light);
+    }
+
+    .nav-link.active .nav-icon {
+      color: var(--primary-blue);
+    }
+
+    /* MAIN CONTENT */
+    .main-content {
+      margin-left: 280px;
+      flex: 1;
+      width: calc(100% - 280px);
+      padding: 30px;
+    }
+
+    /* HEADER */
+    header {
+      padding: 20px 30px;
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .header-logo {
+      width: 45px;
+      height: 45px;
+      background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.3);
+    }
+
+    .header-title {
+      font-size: 22px;
+      font-weight: bold;
+      letter-spacing: 1.8px;
+      color: var(--text-light);
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 30px 0;
+      width: 100%;
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--bg-card);
+      padding: 25px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      border-left: 5px solid var(--primary-blue);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .card h3 {
+      margin-bottom: 18px;
+      color: var(--accent-blue-light);
+      font-size: 19px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--border-color);
+      color: var(--text-light);
+      font-size: 15px;
+      transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary-blue);
+      background: var(--bg-card);
+      box-shadow: 0 0 0 3px rgba(var(--primary-blue), 0.3);
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* BOTÕES */
+    .btn {
+      padding: 14px 28px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
+      color: #FFFFFF;
+      cursor: pointer;
+      margin-top: 15px;
+      font-weight: 600;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      width: 100%;
+      letter-spacing: 0.5px;
+    }
+
+    .btn:hover {
+      background: linear-gradient(90deg, var(--primary-blue-dark) 0%, #1D4ED8 100%);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .btn-delete {
+      padding: 10px 20px;
+      background: linear-gradient(90deg, var(--red-error) 0%, var(--red-error-dark) 100%);
+      color: #fff;
+      margin-top: 10px;
+      width: 100%;
+      font-size: 14px;
+      border-radius: 8px;
+    }
+
+    .btn-delete:hover {
+      background: linear-gradient(90deg, var(--red-error-dark) 0%, #B91C1C 100%);
+    }
+
+    .btn-secondary {
+      background: var(--border-color);
+      border: 1px solid #4A5568;
+      color: var(--text-light);
+    }
+
+    .btn-secondary:hover {
+      background: #4A5568;
+      border-color: var(--primary-blue);
+      color: var(--text-light);
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    /* DOCUMENTOS */
+    .doc-item {
+      background: var(--bg-card);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      border-left: 5px solid var(--primary-blue);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.3s ease;
+    }
+
+    .doc-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .doc-item.warning {
+      border-left-color: var(--orange-warning);
+    }
+
+    .doc-item.expired {
+      border-left-color: var(--red-error);
+      opacity: 0.9;
+    }
+
+    .doc-header {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      flex-grow: 1;
+      margin-right: 20px;
+    }
+
+    .doc-name {
+      font-weight: 600;
+      font-size: 17px;
+      color: var(--accent-blue-light);
+      word-break: break-word;
+      margin-bottom: 5px;
+    }
+
+    .doc-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .info-label {
+      color: #718096;
+      font-weight: 500;
+    }
+
+    .status-valid {
+      color: var(--green-success);
+      font-weight: bold;
+      display: inline-block;
+      padding: 5px 10px;
+      background: rgba(16, 185, 129, 0.2);
+      border-radius: 5px;
+    }
+
+    .status-warning {
+      color: var(--orange-warning);
+      font-weight: bold;
+      display: inline-block;
+      padding: 5px 10px;
+      background: rgba(245, 158, 11, 0.2);
+      border-radius: 5px;
+    }
+
+    .status-expired {
+      color: var(--red-error);
+      font-weight: bold;
+      display: inline-block;
+      padding: 5px 10px;
+      background: rgba(239, 68, 68, 0.2);
+      border-radius: 5px;
+    }
+
+    .lista-container {
+      margin-top: 30px;
+    }
+
+    .lista-title {
+      font-size: 22px;
+      color: var(--accent-blue-light);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--primary-blue);
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      margin-top: 30px;
+    }
+
+    .empty-icon {
+      font-size: 72px;
+      margin-bottom: 20px;
+      color: #4A5568;
+    }
+
+    .empty-state p {
+      font-size: 17px;
+      line-height: 1.6;
+    }
+
+    /* ESTATÍSTICAS */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      padding: 25px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid var(--border-color);
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .stat-box:hover {
+      border-color: var(--primary-blue);
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+    }
+
+    .stat-number {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--primary-blue);
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 0;
+    }
+
+    /* DRAG & DROP */
+    .upload-area {
+      border: 2px dashed var(--primary-blue);
+      border-radius: 12px;
+      padding: 50px;
+      text-align: center;
+      background: rgba(var(--primary-blue), 0.1);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      margin: 25px 0;
+    }
+
+    .upload-area:hover {
+      background: rgba(var(--primary-blue), 0.2);
+      border-color: var(--primary-blue-dark);
+    }
+
+    .upload-area.drag-over {
+      background: rgba(var(--primary-blue), 0.3);
+      border-color: var(--primary-blue-dark);
+      box-shadow: 0 0 25px rgba(59, 130, 246, 0.4);
+    }
+
+    .upload-icon {
+      font-size: 56px;
+      margin-bottom: 15px;
+      color: var(--accent-blue-light);
+    }
+
+    .upload-area p {
+      color: var(--text-light);
+      font-size: 15px;
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    /* MODAL */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      animation: fadeIn 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: var(--bg-card);
+      padding: 30px;
+      border: 1px solid var(--border-color);
+      border-radius: 15px;
+      width: 90%;
+      max-width: 600px;
+      animation: slideDown 0.3s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+
+    .close {
+      color: var(--accent-blue-light);
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 32px;
+      font-weight: bold;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+
+    .close:hover {
+      color: var(--primary-blue);
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 15px;
+    }
+
+    .page-title {
+      font-size: 26px;
+      color: var(--accent-blue-light);
+      margin-bottom: 25px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+    }
+
+    .page-title-icon {
+      font-size: 30px;
+      color: var(--primary-blue);
+    }
+
+    /* NEW: Document Viewer Modal */
+    .viewer-modal {
+      display: none;
+      position: fixed;
+      z-index: 1001;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0,0,0,0.95);
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .viewer-modal-content {
+      margin: auto;
+      display: block;
+      max-width: 90%;
+      max-height: 90%;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+      background: var(--bg-card);
+      position: relative;
+      padding: 20px;
+    }
+
+    .viewer-modal-content img, .viewer-modal-content iframe {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 8px;
+      border: none;
+      max-height: 80vh;
+    }
+
+    .viewer-close {
+      position: absolute;
+      top: 15px;
+      right: 25px;
+      color: var(--text-light);
+      font-size: 40px;
+      font-weight: bold;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+
+    .viewer-close:hover,
+    .viewer-close:focus {
+      color: var(--primary-blue);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .doc-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .doc-actions .btn {
+      width: auto;
+      flex-grow: 1;
+      margin-top: 0;
+      min-width: 100px;
+    }
+
+    .doc-actions .btn-secondary {
+      background: var(--border-color);
+      border-color: #4A5568;
+    }
+
+    .doc-actions .btn-secondary:hover {
+      background: #4A5568;
+      border-color: var(--primary-blue);
+    }
+
+    .doc-item-buttons {
+      display: flex;
+      gap: 10px;
+      margin-left: 20px;
+      flex-wrap: wrap;
+    }
+
+    .doc-item-buttons .btn {
+      width: auto;
+      padding: 8px 15px;
+      font-size: 13px;
+      margin-top: 0;
+      border-radius: 8px;
+      flex-grow: 1;
+      min-width: 80px;
+    }
+
+    .doc-item-buttons .btn-delete {
+      background: var(--red-error);
+    }
+
+    .doc-item-buttons .btn-delete:hover {
+      background: var(--red-error-dark);
+    }
+
+    .doc-item-buttons .btn-secondary {
+      background: var(--border-color);
+      border-color: #4A5568;
+      color: var(--text-light);
+    }
+
+    .doc-item-buttons .btn-secondary:hover {
+      background: #4A5568;
+      border-color: var(--primary-blue);
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-card);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #4A5568;
+      border-radius: 10px;
+      border: 2px solid var(--bg-card);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--primary-blue);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateY(-50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    /* RESPONSIVO */
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        padding: 15px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      }
+
+      .main-content {
+        margin-left: 0;
+        width: 100%;
+        padding: 20px;
+      }
+
+      .nav-menu {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .nav-link {
+        flex-direction: row;
+        justify-content: center;
+        text-align: left;
+        padding: 12px;
+        border-left: none;
+        border-bottom: 3px solid transparent;
+      }
+
+      .nav-link:hover {
+        transform: translateY(0);
+        border-left-color: transparent;
+        border-bottom-color: var(--primary-blue);
+      }
+
+      .nav-link.active {
+        border-left-color: transparent;
+        border-bottom-color: var(--primary-blue);
+      }
+
+      .nav-icon {
+        margin-right: 8px;
+        margin-bottom: 0;
+      }
+
+      .nav-text {
+        font-size: 13px;
+      }
+
+      header {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px 20px;
+      }
+
+      .header-title {
+        font-size: 20px;
+      }
+
+      .doc-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .doc-info {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+        gap: 15px;
+      }
+
+      .upload-area {
+        padding: 30px;
+      }
+
+      .modal-content {
+        width: 95%;
+        margin: 15% auto;
+        padding: 25px;
+      }
+
+      .btn-group {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .doc-item-buttons {
+        margin-left: 0;
+        width: 100%;
+        margin-top: 10px;
+      }
+
+      .doc-item-buttons .btn {
+        min-width: 60px;
+      }
+
+      .viewer-modal-content {
+        max-width: 95%;
+        max-height: 95%;
+        padding: 15px;
+      }
+
+      .viewer-close {
+        font-size: 32px;
+        top: 10px;
+        right: 15px;
+      }
+    }
+
+    /* PÁGINAS */
+    .page {
+      display: none;
+      padding-top: 20px;
+    }
+
+    .page.active {
+      display: block;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    /* NOTIFICAÇÕES */
+    .notification {
+      position: fixed;
+      top: 25px;
+      right: 25px;
+      padding: 18px 25px;
+      border-radius: 10px;
+      background: var(--primary-blue);
+      color: #FFFFFF;
+      font-weight: 600;
+      z-index: 2000;
+      animation: slideInRight 0.4s ease-out;
+      max-width: 450px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .notification.error {
+      background: var(--red-error);
+      color: #fff;
+    }
+
+    .notification.warning {
+      background: var(--orange-warning);
+      color: #fff;
+    }
+
+    @keyframes slideInRight {
+      from {
+        transform: translateX(500px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><img src="images/logo.png" alt="Logo" style="width:100%; height:100%; object-fit:contain;"></div>
+      <h2>PROTOKOLL<br>VAULT</h2>
+    </div>
+    <ul class="nav-menu">
+      <li class="nav-item">
+        <a class="nav-link active" onclick="showPage('dashboard')">
+          <span class="nav-icon"><img src="images/icon-dashboard.png" width="24" height="24"></span>
+          <span class="nav-text">Dashboard</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" onclick="showPage('upload')">
+          <span class="nav-icon"><img src="images/icon-upload.png" width="24" height="24"></span>
+          <span class="nav-text">Upload</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" onclick="showPage('documentos')">
+          <span class="nav-icon"><img src="images/icon-docs.png" width="24" height="24"></span>
+          <span class="nav-text">Documentos</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" onclick="showPage('sobre')">
+          <span class="nav-icon"><img src="images/icon-about.png" width="24" height="24"></span>
+          <span class="nav-text">Sobre</span>
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- VIEWER MODAL -->
+  <div id="viewerModal" class="viewer-modal">
+    <span class="viewer-close" onclick="closeViewer()">&times;</span>
+    <div class="viewer-modal-content" id="viewerContent">
+      <!-- Content will be injected here -->
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <!-- HEADER -->
+    <header>
+      <div class="header-content">
+        <div class="header-logo"><img src="images/logo-header.png" alt="Header Logo" style="width:100%; height:100%; object-fit:contain;"></div>
+        <div class="header-title">PROTOKOLL VAULT</div>
+      </div>
+    </header>
+
+    <!-- CONTAINER -->
+    <div class="container">
+      <!-- PÁGINA: DASHBOARD -->
+      <div id="dashboard" class="page active">
+        <div class="page-title">
+          <span class="page-title-icon"><img src="images/icon-dashboard.png" width="28" height="28"></span>
+          Dashboard
+        </div>
+
+        <div class="stats">
+          <div class="stat-box">
+            <div class="stat-number" id="totalDocs">0</div>
+            <div class="stat-label">Total de Documentos</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-number" id="validDocs">0</div>
+            <div class="stat-label">Documentos Válidos</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-number" id="warningDocs">0</div>
+            <div class="stat-label">Com Alerta</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-number" id="expiredDocs">0</div>
+            <div class="stat-label">Expirados</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Documentos Recentes</h3>
+          <div id="recentDocsList" class="lista-container">
+            <div class="empty-state">
+              <i class="fas fa-folder-open empty-icon"></i>
+              <p>Nenhum documento recente para exibir.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PÁGINA: UPLOAD -->
+      <div id="upload" class="page">
+        <div class="page-title">
+          <span class="page-title-icon"><i class="fas fa-cloud-upload-alt"></i></span>
+          Upload de Documentos
+        </div>
+
+        <div class="card">
+          <h3>Novo Documento</h3>
+          <div class="form-group">
+            <label for="docName">Nome do Documento</label>
+            <input type="text" id="docName" placeholder="Ex: Contrato Social, Nota Fiscal">
+          </div>
+          <div class="form-group">
+            <label for="docCategory">Categoria</label>
+            <select id="docCategory">
+              <option value="">Selecione uma Categoria</option>
+              <option value="contrato">Contrato</option>
+              <option value="financeiro">Financeiro</option>
+              <option value="legal">Legal</option>
+              <option value="rh">Recursos Humanos</option>
+              <option value="outros">Outros</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="docStatus">Status</label>
+            <select id="docStatus">
+              <option value="valid">Válido</option>
+              <option value="warning">Alerta</option>
+              <option value="expired">Expirado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="docDate">Data de Validade (Opcional)</label>
+            <input type="date" id="docDate">
+          </div>
+
+          <div id="dropArea" class="upload-area">
+            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+            <p>Arraste e solte seu arquivo aqui ou clique para selecionar</p>
+            <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png">
+          </div>
+          <button class="btn" onclick="uploadDoc()">Salvar Documento</button>
+        </div>
+      </div>
+
+      <!-- PÁGINA: DOCUMENTOS -->
+      <div id="documentos" class="page">
+        <div class="page-title">
+          <span class="page-title-icon"><img src="images/icon-docs.png" width="28" height="28"></span>
+          Todos os Documentos
+        </div>
+
+        <div class="card">
+          <h3>Filtros</h3>
+          <div class="filter-grid">
+            <div class="form-group">
+              <label for="filterName">Nome</label>
+              <input type="text" id="filterName" placeholder="Buscar por nome">
+            </div>
+            <div class="form-group">
+              <label for="filterCategory">Categoria</label>
+              <select id="filterCategory">
+                <option value="">Todas</option>
+                <option value="contrato">Contrato</option>
+                <option value="financeiro">Financeiro</option>
+                <option value="legal">Legal</option>
+                <option value="rh">Recursos Humanos</option>
+                <option value="outros">Outros</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="filterStatus">Status</label>
+              <select id="filterStatus">
+                <option value="">Todos</option>
+                <option value="valid">Válido</option>
+                <option value="warning">Alerta</option>
+                <option value="expired">Expirado</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="filterDate">Validade Até</label>
+              <input type="date" id="filterDate">
+            </div>
+          </div>
+          <button class="btn btn-secondary" onclick="applyFilters()">Aplicar Filtros</button>
+          <button class="btn btn-secondary" onclick="clearFilters()">Limpar Filtros</button>
+        </div>
+
+        <div class="lista-container" id="docsList">
+          <div class="empty-state">
+            <i class="fas fa-file-alt empty-icon"></i>
+            <p>Nenhum documento encontrado. Comece a fazer upload!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PÁGINA: SOBRE -->
+      <div id="sobre" class="page">
+        <div class="page-title">
+          <span class="page-title-icon"><img src="images/icon-about.png" width="28" height="28"></span>
+          Sobre o Protokoll Vault
+        </div>
+
+        <div class="card">
+          <h3>Nossa Missão</h3>
+          <p>O Protokoll Vault é a sua solução definitiva para gestão segura e eficiente de documentos. Nossa missão é simplificar a organização, o acesso e a segurança dos seus arquivos mais importantes, garantindo que você tenha controle total sobre suas informações.</p>
+        </div>
+
+        <div class="card">
+          <h3>Tecnologia e Segurança</h3>
+          <p>Desenvolvido com as mais recentes tecnologias web, o Protokoll Vault oferece uma interface intuitiva e recursos robustos. Priorizamos a segurança dos seus dados, utilizando armazenamento local no navegador para garantir que suas informações permaneçam privadas e sob seu controle.</p>
+        </div>
+
+        <div class="card">
+          <h3>Contato</h3>
+          <p>Para suporte ou mais informações, entre em contato conosco através do e-mail: <a href="mailto:suporte@protokollvault.com" style="color: var(--primary-blue); text-decoration: none;">suporte@protokollvault.com</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICAÇÃO -->
+  <div id="notification" class="notification" style="display: none;"></div>
+
+  <script>
+    const DOCUMENTS_STORAGE_KEY = 'protokollVaultDocs';
+    let documents = [];
+    let currentFile = null;
+
+    // ==================== FUNÇÕES GERAIS ====================
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+      });
+      document.getElementById(pageId).classList.add('active');
+
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+      });
+      document.querySelector(`.nav-link[onclick="showPage('${pageId}')"]`).classList.add('active');
+
+      if (pageId === 'dashboard') {
+        updateStats();
+        renderRecentDocs();
+      } else if (pageId === 'documentos') {
+        renderFilteredDocs();
+      }
+    }
+
+    function showNotification(message, type = 'info') {
+      const notification = document.getElementById('notification');
+      notification.textContent = message;
+      notification.className = `notification ${type}`;
+      notification.style.display = 'block';
+      setTimeout(() => {
+        notification.style.display = 'none';
+      }, 3000);
+    }
+
+    // ==================== UPLOAD DE DOCUMENTOS ====================
+    const dropArea = document.getElementById('dropArea');
+    const fileInput = document.getElementById('fileInput');
+
+    dropArea.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      currentFile = e.target.files[0];
+      if (currentFile) {
+        showNotification(`Arquivo selecionado: ${currentFile.name}`);
+      }
+    });
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+      dropArea.addEventListener(eventName, preventDefaults, false);
+      document.body.addEventListener(eventName, preventDefaults, false);
+    });
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropArea.addEventListener(eventName, () => dropArea.classList.add('drag-over'), false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropArea.addEventListener(eventName, () => dropArea.classList.remove('drag-over'), false);
+    });
+
+    function preventDefaults(e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    dropArea.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+      const dt = e.dataTransfer;
+      const files = dt.files;
+      currentFile = files[0];
+      if (currentFile) {
+        showNotification(`Arquivo selecionado: ${currentFile.name}`);
+      }
+    }
+
+    function uploadDoc() {
+      const docName = document.getElementById('docName').value;
+      const docCategory = document.getElementById('docCategory').value;
+      const docStatus = document.getElementById('docStatus').value;
+      const docDate = document.getElementById('docDate').value;
+
+      if (!docName || !docCategory || !currentFile) {
+        showNotification('Por favor, preencha todos os campos e selecione um arquivo.', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const fileContent = event.target.result;
+        const fileExtension = currentFile.name.split('.').pop().toLowerCase();
+        const fileType = getFileType(fileExtension);
+
+        const newDoc = {
+          id: Date.now(),
+          name: docName,
+          category: docCategory,
+          status: docStatus,
+          date: docDate,
+          fileName: currentFile.name,
+          fileContent: fileContent,
+          fileType: fileType,
+          fileExtension: fileExtension
+        };
+        documents.push(newDoc);
+        saveDocs();
+        showNotification('Documento salvo com sucesso!', 'success');
+        clearUploadForm();
+        showPage('documentos');
+      };
+      reader.readAsDataURL(currentFile);
+    }
+
+    function clearUploadForm() {
+      document.getElementById('docName').value = '';
+      document.getElementById('docCategory').value = '';
+      document.getElementById('docStatus').value = 'valid';
+      document.getElementById('docDate').value = '';
+      fileInput.value = '';
+      currentFile = null;
+    }
+
+    // ==================== GESTÃO DE DOCUMENTOS ====================
+    function saveDocs() {
+      localStorage.setItem(DOCUMENTS_STORAGE_KEY, JSON.stringify(documents));
+    }
+
+    function loadDocs() {
+      const storedDocs = localStorage.getItem(DOCUMENTS_STORAGE_KEY);
+      if (storedDocs) {
+        documents = JSON.parse(storedDocs);
+      }
+    }
+
+    function getFileType(extension) {
+      switch (extension) {
+        case 'pdf': return 'pdf';
+        case 'doc':
+        case 'docx': return 'doc';
+        case 'xls':
+        case 'xlsx': return 'xls';
+        case 'ppt':
+        case 'pptx': return 'ppt';
+        case 'jpg':
+        case 'jpeg':
+        case 'png':
+        case 'gif': return 'image';
+        default: return 'file';
+      }
+    }
+
+    function getFileIcon(fileType) {
+      switch (fileType) {
+        case 'pdf': return 'images/file-pdf.png';
+        case 'doc': return 'images/file-doc.png';
+        case 'xls': return 'images/file-xls.png';
+        case 'ppt': return 'images/file-ppt.png';
+        case 'image': return 'images/file-img.png';
+        default: return 'images/file-img.png'; // Fallback icon
+      }
+    }
+
+    function renderDocItem(doc) {
+      const docDate = doc.date ? new Date(doc.date).toLocaleDateString('pt-BR') : 'N/A';
+      const statusClass = doc.status;
+      const fileIcon = getFileIcon(doc.fileType);
+
+      return `
+        <div class="doc-item ${statusClass}">
+          <div class="doc-header">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <img src="${fileIcon}" alt="${doc.fileType} icon" width="32" height="32">
+              <span class="doc-name">${doc.name}</span>
+            </div>
+            <div class="doc-info">
+              <span><span class="info-label">Categoria:</span> ${doc.category}</span>
+              <span><span class="info-label">Status:</span> <span class="status-${statusClass}">${doc.status.charAt(0).toUpperCase() + doc.status.slice(1)}</span></span>
+              <span><span class="info-label">Validade:</span> ${docDate}</span>
+            </div>
+          </div>
+          <div class="doc-item-buttons">
+            <button class="btn btn-secondary" onclick="viewDocument('${doc.id}')">👁️ Visualizar</button>
+            <button class="btn btn-delete" onclick="deleteDoc('${doc.id}')">🗑️ Excluir</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFilteredDocs() {
+      const filterName = document.getElementById('filterName').value.toLowerCase();
+      const filterCategory = document.getElementById('filterCategory').value;
+      const filterStatus = document.getElementById('filterStatus').value;
+      const filterDate = document.getElementById('filterDate').value;
+
+      const filteredDocs = documents.filter(doc => {
+        const matchesName = doc.name.toLowerCase().includes(filterName);
+        const matchesCategory = filterCategory === '' || doc.category === filterCategory;
+        const matchesStatus = filterStatus === '' || doc.status === filterStatus;
+        const matchesDate = filterDate === '' || (doc.date && new Date(doc.date) <= new Date(filterDate));
+        return matchesName && matchesCategory && matchesStatus && matchesDate;
+      });
+
+      const docsList = document.getElementById('docsList');
+      if (filteredDocs.length === 0) {
+        docsList.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-file-alt empty-icon"></i>
+            <p>Nenhum documento encontrado com os filtros aplicados.</p>
+          </div>
+        `;
+      } else {
+        docsList.innerHTML = filteredDocs.map(renderDocItem).join('');
+      }
+    }
+
+    function applyFilters() {
+      renderFilteredDocs();
+    }
+
+    function clearFilters() {
+      document.getElementById('filterName').value = '';
+      document.getElementById('filterCategory').value = '';
+      document.getElementById('filterStatus').value = '';
+      document.getElementById('filterDate').value = '';
+      renderFilteredDocs();
+    }
+
+    function deleteDoc(id) {
+      if (confirm('Tem certeza que deseja excluir este documento?')) {
+        documents = documents.filter(doc => doc.id !== id);
+        saveDocs();
+        showNotification('Documento excluído com sucesso!', 'success');
+        renderFilteredDocs();
+        updateStats();
+        renderRecentDocs();
+      }
+    }
+
+    // ==================== DASHBOARD ====================
+    function updateStats() {
+      document.getElementById('totalDocs').textContent = documents.length;
+      document.getElementById('validDocs').textContent = documents.filter(doc => doc.status === 'valid').length;
+      document.getElementById('warningDocs').textContent = documents.filter(doc => doc.status === 'warning').length;
+      document.getElementById('expiredDocs').textContent = documents.filter(doc => doc.status === 'expired').length;
+    }
+
+    function renderRecentDocs() {
+      const recentDocsList = document.getElementById('recentDocsList');
+      const recent = documents.slice(-3).reverse(); // Last 3 documents
+
+      if (recent.length === 0) {
+        recentDocsList.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-folder-open empty-icon"></i>
+            <p>Nenhum documento recente para exibir.</p>
+          </div>
+        `;
+      } else {
+        recentDocsList.innerHTML = recent.map(renderDocItem).join('');
+      }
+    }
+
+    // ==================== VISUALIZADOR DE DOCUMENTOS ====================
+    const viewerModal = document.getElementById('viewerModal');
+    const viewerContent = document.getElementById('viewerContent');
+
+    function viewDocument(id) {
+      const doc = documents.find(d => d.id == id);
+      if (!doc) {
+        showNotification('Documento não encontrado.', 'error');
+        return;
+      }
+
+      viewerContent.innerHTML = ''; // Clear previous content
+
+      if (doc.fileType === 'pdf') {
+        const iframe = document.createElement('iframe');
+        iframe.src = doc.fileContent;
+        iframe.style.width = '100%';
+        iframe.style.height = 'calc(100vh - 120px)'; // Adjust height for header/footer
+        viewerContent.appendChild(iframe);
+      } else if (doc.fileType === 'image') {
+        const img = document.createElement('img');
+        img.src = doc.fileContent;
+        img.alt = doc.name;
+        img.style.maxWidth = '100%';
+        img.style.maxHeight = 'calc(100vh - 120px)';
+        img.style.objectFit = 'contain';
+        viewerContent.appendChild(img);
+      } else {
+        showNotification('Pré-visualização não disponível para este tipo de arquivo. Faça o download para visualizar.', 'warning');
+        // Optionally, provide a download link here
+        const downloadLink = document.createElement('a');
+        downloadLink.href = doc.fileContent;
+        downloadLink.download = doc.fileName;
+        downloadLink.textContent = 'Baixar Documento';
+        downloadLink.className = 'btn';
+        downloadLink.style.marginTop = '20px';
+        viewerContent.appendChild(downloadLink);
+      }
+
+      viewerModal.style.display = 'flex';
+    }
+
+    function closeViewer() {
+      viewerModal.style.display = 'none';
+      viewerContent.innerHTML = ''; // Clear content when closing
+    }
+
+    // Fechar modal ao clicar fora ou pressionar ESC
+    viewerModal.addEventListener('click', (e) => {
+      if (e.target === viewerModal) {
+        closeViewer();
+      }
+    });
+
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        closeViewer();
+        closeModal(); // Assuming there's another modal for document details
+      }
+    });
+
+    // ==================== INICIALIZAÇÃO ====================
+    window.addEventListener('DOMContentLoaded', function() {
+      loadDocs();
+      showPage('dashboard');
+      // Initial render for dashboard and documents page
+      updateStats();
+      renderRecentDocs();
+      renderFilteredDocs();
+    });
+  </script>
+</body>
+</html>
